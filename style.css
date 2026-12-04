@@ -126,3 +126,431 @@ body {
 #selectedPath {
     overflow-wrap: anywhere;
 }
+
+
+.database-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.database-form input,
+.database-form textarea {
+    width: 100%;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    font: inherit;
+}
+
+.database-form textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.task-item {
+    background: #0f172a;
+    border: 1px solid #334155;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
+.task-item h3 {
+    margin-top: 0;
+}
+
+.task-item p {
+    color: #94a3b8;
+}
+
+.delete-btn {
+    background: #dc2626;
+    margin-left: 10px;
+}
+
+.delete-btn:hover {
+    background: #b91c1c;
+}
+
+#databaseResult {
+    color: #a5b4fc;
+}
+
+
+/* Database UI Improvements */
+
+.database-form {
+    max-width: 750px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.database-form input,
+.database-form textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #f8fafc;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.database-form input:focus,
+.database-form textarea:focus {
+    border-color: #818cf8;
+}
+
+.database-form textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+#taskList {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.task-item {
+    margin: 0;
+    padding: 18px;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    background: #0f172a;
+    transition: border-color 0.2s;
+}
+
+.task-item:hover {
+    border-color: #6366f1;
+}
+
+.task-item h3 {
+    font-size: 17px;
+    margin: 0 0 10px;
+}
+
+.task-item p {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.task-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.task-status.completed {
+    background: #14532d;
+    color: #86efac;
+}
+
+.task-status.pending {
+    background: #422006;
+    color: #fcd34d;
+}
+
+#databaseResult:empty {
+    display: none;
+}
+
+#databaseResult {
+    font-size: 14px;
+    padding: 10px 14px;
+    background: #312e81;
+    border-radius: 8px;
+    max-width: 750px;
+}
+
+.task-item button {
+    padding: 9px 14px;
+    font-size: 13px;
+}
+
+
+/* Day 4 - Professional Task Manager */
+
+[hidden] {
+    display: none !important;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.nav-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: #94a3b8;
+    padding: 13px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+}
+
+.nav-item:hover {
+    background: #1e293b;
+    color: white;
+}
+
+.nav-item.active {
+    background: #312e81;
+    color: white;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.page-header h1 {
+    margin: 0 0 8px;
+}
+
+.page-header p {
+    color: #94a3b8;
+    margin: 0;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin: 25px 0;
+}
+
+.stat-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.stat-card span {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.stat-card h2 {
+    font-size: 32px;
+    margin: 12px 0 0;
+}
+
+#totalTasks {
+    color: #818cf8;
+}
+
+#pendingTasks {
+    color: #fbbf24;
+}
+
+#completedTasks {
+    color: #4ade80;
+}
+
+#highPriorityTasks {
+    color: #f87171;
+}
+
+.task-toolbar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 25px 0;
+}
+
+.task-toolbar input {
+    flex: 1;
+    min-width: 180px;
+}
+
+.task-toolbar input,
+.task-toolbar select,
+.database-form select {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    font: inherit;
+}
+
+.database-form label {
+    color: #cbd5e1;
+    font-size: 14px;
+}
+
+.database-form {
+    max-width: 750px;
+}
+
+input[type="date"] {
+    color-scheme: dark;
+}
+
+#taskList {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 16px;
+}
+
+.task-item {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 0;
+}
+
+.task-item h3 {
+    margin: 0 0 10px;
+}
+
+.task-item p {
+    color: #94a3b8;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.task-labels {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+.priority-label,
+.task-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.priority-label.high {
+    background: #450a0a;
+    color: #fca5a5;
+}
+
+.priority-label.medium,
+.task-status.pending {
+    background: #422006;
+    color: #fcd34d;
+}
+
+.priority-label.low {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+.task-status.completed {
+    background: #14532d;
+    color: #86efac;
+}
+
+.task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.secondary-btn {
+    background: #334155;
+}
+
+.secondary-btn:hover {
+    background: #475569;
+}
+
+.complete-btn {
+    background: #15803d;
+}
+
+.complete-btn:hover {
+    background: #166534;
+}
+
+.delete-btn {
+    background: #dc2626;
+    margin-left: 0;
+}
+
+.delete-btn:hover {
+    background: #b91c1c;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#databaseResult:empty {
+    display: none;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.content {
+    flex: 1;
+    min-width: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+/* Page Navigation Fix */
+
+.page {
+    display: none !important;
+}
+
+.page.active {
+    display: block !important;
+    width: 100%;
+}
+
+.content {
+    flex: 1;
+    min-width: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.nav-item {
+    cursor: pointer;
+}
+
+.nav-item.active {
+    background: #312e81;
+    color: #ffffff;
+}

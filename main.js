@@ -1,3 +1,13 @@
+const database = require("./database");
+
+console.log("Node Version:", process.versions.node);
+
+try {
+    require("node:sqlite");
+    console.log("SQLite is available");
+} catch (error) {
+    console.log("SQLite is not available");
+}
 
 const {
     app,
@@ -192,7 +202,69 @@ ipcMain.handle("show-notification", () => {
 });
 
 
+
+ipcMain.handle("add-task", (event, data) => {
+    const task = validateTask(data);
+
+    return database.addTask(task);
+});
+
+
+ipcMain.handle("edit-task", (event, data) => {
+    if (
+        !data ||
+        !Number.isSafeInteger(data.id) ||
+        data.id <= 0
+    ) {
+        throw new Error("Invalid task ID");
+    }
+
+    const task = validateTask(data);
+
+    return database.editTask({
+        ...task,
+        id: data.id
+    });
+});
+
+
+ipcMain.handle("get-tasks", () => {
+    return database.getTasks();
+});
+
+ipcMain.handle("update-task", (event, data) => {
+    if (
+        !data ||
+        !Number.isSafeInteger(data.id) ||
+        data.id <= 0 ||
+        !["PENDING", "COMPLETED"].includes(data.status)
+    ) {
+        throw new Error("Invalid task data");
+    }
+
+    return database.updateTask(
+        data.id,
+        data.status
+    );
+});
+
+ipcMain.handle("delete-task", (event, id) => {
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        throw new Error("Invalid task ID");
+    }
+
+    return database.deleteTask(id);
+});
+
+app.on("before-quit", () => {
+    database.closeDatabase();
+});
+
+
+
 app.whenReady().then(() => {
+    database.initializeDatabase();
+
     createMenu();
     createWindow();
 
@@ -201,6 +273,9 @@ app.whenReady().then(() => {
             createWindow();
         }
     });
+}).catch((error) => {
+    console.error("Startup failed:", error);
+    app.quit();
 });
 
 app.on("window-all-closed", () => {
@@ -208,3 +283,57 @@ app.on("window-all-closed", () => {
         app.quit();
     }
 });
+
+
+
+
+function validateTask(data) {
+    if (
+        !data ||
+        typeof data.title !== "string" ||
+        !data.title.trim() ||
+        data.title.length > 200
+    ) {
+        throw new Error("Invalid task title");
+    }
+
+    const description = data.description ?? "";
+    const priority = data.priority ?? "MEDIUM";
+    const dueDate = data.due_date || null;
+
+    if (
+        typeof description !== "string" ||
+        description.length > 2000
+    ) {
+        throw new Error("Invalid description");
+    }
+
+    if (!["LOW", "MEDIUM", "HIGH"].includes(priority)) {
+        throw new Error("Invalid priority");
+    }
+
+    if (dueDate !== null) {
+        if (
+            typeof dueDate !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)
+        ) {
+            throw new Error("Invalid due date");
+        }
+
+        const date = new Date(dueDate + "T00:00:00Z");
+
+        if (
+            Number.isNaN(date.getTime()) ||
+            date.toISOString().slice(0, 10) !== dueDate
+        ) {
+            throw new Error("Invalid due date");
+        }
+    }
+
+    return {
+        title: data.title.trim(),
+        description: description.trim(),
+        priority,
+        due_date: dueDate
+    };
+}

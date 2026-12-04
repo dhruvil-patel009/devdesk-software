@@ -107,3 +107,180 @@ document.getElementById("notificationBtn")
                 "Failed to request notification.";
         }
     });
+
+
+const taskTitle =
+    document.getElementById("taskTitle");
+
+const taskDescription =
+    document.getElementById("taskDescription");
+
+const databaseResult =
+    document.getElementById("databaseResult");
+
+const taskList =
+    document.getElementById("taskList");
+
+async function loadTasks() {
+    try {
+        const tasks =
+            await window.desktopAPI.getTasks();
+
+        taskList.replaceChildren();
+
+        if (tasks.length === 0) {
+            taskList.textContent = "No tasks found.";
+            return;
+        }
+
+        tasks.forEach((task) => {
+            const item = document.createElement("div");
+            item.className = "task-item";
+
+            const title = document.createElement("h3");
+            title.textContent = task.title;
+
+            const description =
+                document.createElement("p");
+
+            description.textContent = task.description;
+
+            const status = document.createElement("span");
+
+            status.className =
+                "task-status " + task.status.toLowerCase();
+
+            status.textContent = task.status;
+
+            const statusWrapper = document.createElement("p");
+
+            statusWrapper.appendChild(status);
+
+            const updateBtn =
+                document.createElement("button");
+
+            updateBtn.textContent =
+                task.status === "PENDING"
+                    ? "Complete"
+                    : "Reopen";
+
+            updateBtn.addEventListener("click", async () => {
+                try {
+                    const result =
+                        await window.desktopAPI.updateTask({
+                            id: task.id,
+                            status:
+                                task.status === "PENDING"
+                                    ? "COMPLETED"
+                                    : "PENDING"
+                        });
+
+                    databaseResult.textContent =
+                        result.success
+                            ? "Task updated."
+                            : "Task not found.";
+
+                    await loadTasks();
+                } catch (error) {
+                    databaseResult.textContent =
+                        error.message;
+                }
+            });
+
+            const deleteBtn =
+                document.createElement("button");
+
+            deleteBtn.textContent = "Delete";
+            deleteBtn.className = "delete-btn";
+
+            deleteBtn.addEventListener("click", async () => {
+                if (!confirm("Delete this task?")) return;
+
+                try {
+                    const result =
+                        await window.desktopAPI.deleteTask(
+                            task.id
+                        );
+
+                    databaseResult.textContent =
+                        result.success
+                            ? "Task deleted."
+                            : "Task not found.";
+
+                    await loadTasks();
+                } catch (error) {
+                    databaseResult.textContent =
+                        error.message;
+                }
+            });
+
+            item.append(
+                title,
+                description,
+                statusWrapper,
+                updateBtn,
+                deleteBtn
+            );
+
+            taskList.appendChild(item);
+        });
+
+    } catch (error) {
+        databaseResult.textContent = error.message;
+    }
+}
+
+document.getElementById("addTaskBtn")
+    .addEventListener("click", async () => {
+        try {
+            const title = taskTitle.value.trim();
+
+            if (!title) {
+                databaseResult.textContent =
+                    "Please enter a task title.";
+                return;
+            }
+
+            const result =
+                await window.desktopAPI.addTask({
+                    title: title,
+                    description: taskDescription.value
+                });
+
+            databaseResult.textContent =
+                "Task saved. ID: " + result.id;
+
+            taskTitle.value = "";
+            taskDescription.value = "";
+
+            await loadTasks();
+
+        } catch (error) {
+            databaseResult.textContent = error.message;
+        }
+    });
+
+document.getElementById("loadTasksBtn")
+    .addEventListener("click", loadTasks);
+
+loadTasks();
+
+
+let messageTimer;
+
+const messageObserver = new MutationObserver(() => {
+    clearTimeout(messageTimer);
+
+    if (!databaseResult.textContent.trim()) return;
+
+    messageTimer = setTimeout(() => {
+        databaseResult.textContent = "";
+    }, 3000);
+});
+
+messageObserver.observe(databaseResult, {
+    childList: true,
+    characterData: true,
+    subtree: true
+});
+
