@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+    <title>DevDesk</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>DevDesk</h2>
+        <div class="active">Dashboard</div>
+        <div>Task Manager</div>
+        <div>Notes</div>
+        <div>Settings</div>
+    </div>
+
+
+
+
+    <main class="content">
+        <span class="badge">VERSION 1.0</span>
+
+        <h1>Welcome to DevDesk</h1>
+        <p>My first desktop application.</p>
+
+        <div class="card">
+            <h2>System Information</h2>
+            <p id="platform">Loading...</p>
+
+            <button id="checkBtn">
+                Check Application
+            </button>
+
+            <p id="result"></p>
+        </div>
+        <div class="card">
+            <h2>Advanced System Information</h2>
+
+            <button id="systemInfoBtn">
+                Get System Information
+            </button>
+
+            <div id="systemInfoResult" class="system-grid">
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>File &amp; Folder Manager</h2>
+
+            <button id="selectFileBtn">
+                Select File
+            </button>
+
+            <button id="selectFolderBtn">
+                Select Folder
+            </button>
+
+            <p id="selectedPath">
+                No file or folder selected.
+            </p>
+        </div>
+
+
+        <div class="card">
+            <h2>Desktop Notifications</h2>
+
+            <button id="notificationBtn">
+                Send Test Notification
+            </button>
+
+            <p id="notificationResult"></p>
+        </div>
+
+
+    </main>
+
+    <script src="renderer.js"></script>
+</body>
+
+</html>
