@@ -10,14 +10,17 @@ const taskService = {
     },
 
     update(id, task) {
-        return window.desktopAPI.updateTask(id, task);
+        return window.desktopAPI.editTask({
+            id,
+            ...task
+        });
     },
 
     updateStatus(id, status) {
-        return window.desktopAPI.updateTaskStatus(
+        return window.desktopAPI.updateTask({
             id,
             status
-        );
+        });
     },
 
     remove(id) {

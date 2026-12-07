@@ -174,8 +174,9 @@ async function openFile(filePath) {
 
     const allowed = [
         ".txt", ".md", ".pdf",
-        ".png", ".jpg", ".jpeg",
-        ".webp", ".csv"
+        ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
+        ".png", ".jpg", ".jpeg", ".webp",
+        ".csv", ".json"
     ];
 
     if (!allowed.includes(

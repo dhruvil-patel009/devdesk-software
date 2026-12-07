@@ -49,6 +49,9 @@ contextBridge.exposeInMainWorld("desktopAPI", {
     deleteNote: (id) =>
         ipcRenderer.invoke("delete-note", id),
 
+    toggleNotePin: (id) =>
+        ipcRenderer.invoke("toggle-note-pin", id),
+
 
     selectFileManagerFolder: () =>
         ipcRenderer.invoke("fm:select-folder"),
@@ -69,5 +72,22 @@ contextBridge.exposeInMainWorld("desktopAPI", {
         ipcRenderer.invoke("fm:open", filePath),
 
     deleteFileManagerItem: (filePath) =>
-        ipcRenderer.invoke("fm:delete", filePath)
+        ipcRenderer.invoke("fm:delete", filePath),
+
+
+    getSettings: () =>
+        ipcRenderer.invoke("settings:get"),
+
+    updateSettings: (data) =>
+        ipcRenderer.invoke("settings:update", data),
+
+    resetSettings: () =>
+        ipcRenderer.invoke("settings:reset"),
+
+    getSettingsPath: () =>
+        ipcRenderer.invoke("settings:get-path"),
+
+    getAppInfo: () =>
+        ipcRenderer.invoke("app:get-info"),
+
 });

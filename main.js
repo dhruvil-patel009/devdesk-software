@@ -2,7 +2,7 @@ const fileService = require("./file-service");
 const database = require("./database");
 
 console.log("Node Version:", process.versions.node);
-
+const settingsService = require("./settings-service");
 try {
     require("node:sqlite");
     console.log("SQLite is available");
@@ -318,6 +318,35 @@ ipcMain.handle("fm:open", (event, filePath) => {
 ipcMain.handle("fm:delete", (event, filePath) => {
     return fileService.deleteItem(filePath);
 });
+
+
+ipcMain.handle("settings:get", async () => {
+    return await settingsService.getSettings();
+});
+
+ipcMain.handle("settings:update", async (event, data) => {
+    return await settingsService.updateSettings(data);
+});
+
+ipcMain.handle("settings:reset", async () => {
+    return await settingsService.resetSettings();
+});
+
+ipcMain.handle("settings:get-path", () => {
+    return settingsService.getSettingsPath();
+});
+
+ipcMain.handle("app:get-info", () => {
+    return {
+        name: app.getName(),
+        version: app.getVersion(),
+        electron: process.versions.electron,
+        node: process.versions.node,
+        chrome: process.versions.chrome,
+        platform: process.platform
+    };
+});
+
 
 
 function validateNote(data) {
