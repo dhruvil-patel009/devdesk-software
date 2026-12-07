@@ -202,3 +202,185 @@ button:disabled {
 .error {
     color: #f87171;
 }
+
+
+
+/* Task Manager */
+
+.task-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.task-page-header button,
+.task-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.task-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.task-form label {
+    display: block;
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.task-form input,
+.task-form textarea,
+.task-form select,
+.task-filters input,
+.task-filters select {
+    width: 100%;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    font: inherit;
+    color-scheme: dark;
+}
+
+.task-form input:focus,
+.task-form textarea:focus,
+.task-form select:focus,
+.task-filters input:focus,
+.task-filters select:focus {
+    outline: 2px solid #6366f1;
+    outline-offset: 1px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.task-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+}
+
+.task-list {
+    display: grid;
+    gap: 16px;
+}
+
+.task-card {
+    padding: 22px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+}
+
+.task-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.task-card h3 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.task-card p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin: 18px 0;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.task-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.status-tag,
+.priority-tag {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.status-tag.completed,
+.priority-tag.low {
+    background: #14532d;
+    color: #86efac;
+}
+
+.status-tag.pending,
+.priority-tag.medium {
+    background: #78350f;
+    color: #fcd34d;
+}
+
+.priority-tag.high {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+.task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.complete-btn {
+    background: #15803d;
+}
+
+.complete-btn:hover {
+    background: #166534;
+}
+
+.delete-btn {
+    background: #dc2626;
+}
+
+.delete-btn:hover {
+    background: #b91c1c;
+}
+
+.secondary-btn {
+    background: #334155;
+}
+
+.secondary-btn:hover {
+    background: #475569;
+}
+
+@media (max-width: 850px) {
+
+    .task-filters,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .task-page-header {
+        flex-wrap: wrap;
+    }
+}
