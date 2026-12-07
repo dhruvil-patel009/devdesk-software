@@ -26,6 +26,21 @@ function initializeDatabase() {
 
     migrateDatabase();
 
+    db.exec(`
+    CREATE TABLE IF NOT EXISTS notes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        content TEXT DEFAULT '',
+        category TEXT NOT NULL DEFAULT 'Personal',
+        is_pinned INTEGER NOT NULL DEFAULT 0
+            CHECK(is_pinned IN (0, 1)),
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+`);
+
+    console.log("Notes table initialized");
+
     console.log("Database connected successfully");
     console.log("Database Path:", dbPath);
 }
@@ -155,6 +170,78 @@ function closeDatabase() {
     }
 }
 
+
+function addNote(data) {
+    const result = db.prepare(`
+        INSERT INTO notes (
+            title, content, category
+        )
+        VALUES (?, ?, ?)
+    `).run(
+        data.title,
+        data.content,
+        data.category
+    );
+
+    return {
+        success: true,
+        id: Number(result.lastInsertRowid)
+    };
+}
+
+function getNotes() {
+    return db.prepare(`
+        SELECT * FROM notes
+        ORDER BY is_pinned DESC,
+                 updated_at DESC,
+                 id DESC
+    `).all();
+}
+
+function editNote(data) {
+    const result = db.prepare(`
+        UPDATE notes
+        SET title = ?,
+            content = ?,
+            category = ?,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+    `).run(
+        data.title,
+        data.content,
+        data.category,
+        data.id
+    );
+
+    return {
+        success: result.changes > 0
+    };
+}
+
+function pinNote(id, pinned) {
+    const result = db.prepare(`
+        UPDATE notes
+        SET is_pinned = ?
+        WHERE id = ?
+    `).run(pinned ? 1 : 0, id);
+
+    return {
+        success: result.changes > 0
+    };
+}
+
+function deleteNote(id) {
+    const result = db.prepare(`
+        DELETE FROM notes
+        WHERE id = ?
+    `).run(id);
+
+    return {
+        success: result.changes > 0
+    };
+}
+
+
 module.exports = {
     initializeDatabase,
     addTask,
@@ -162,5 +249,12 @@ module.exports = {
     editTask,
     updateTask,
     deleteTask,
-    closeDatabase
+    closeDatabase,
+
+    // Notes Manager
+    addNote,
+    getNotes,
+    editNote,
+    pinNote,
+    deleteNote
 };

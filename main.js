@@ -1,3 +1,4 @@
+const fileService = require("./file-service");
 const database = require("./database");
 
 console.log("Node Version:", process.versions.node);
@@ -255,6 +256,137 @@ ipcMain.handle("delete-task", (event, id) => {
 
     return database.deleteTask(id);
 });
+
+
+ipcMain.handle("fm:select-folder", async () => {
+    const result = await dialog.showOpenDialog({
+        properties: ["openDirectory"]
+    });
+
+    if (result.canceled) return null;
+
+    return fileService.setRoot(result.filePaths[0]);
+});
+
+ipcMain.handle("fm:read-folder", (event, folder) => {
+    return fileService.readFolder(folder);
+});
+
+ipcMain.handle("fm:create-folder", (event, data) => {
+    return fileService.createFolder(
+        data.folder,
+        data.name
+    );
+});
+
+ipcMain.handle("fm:rename", (event, data) => {
+    return fileService.renameItem(
+        data.oldPath,
+        data.newName
+    );
+});
+
+ipcMain.handle("fm:copy", (event, data) => {
+    return fileService.copyFile(
+        data.filePath,
+        data.folder,
+        data.newName
+    );
+});
+
+ipcMain.handle("fm:open", (event, filePath) => {
+    return fileService.openFile(filePath);
+});
+
+ipcMain.handle("fm:delete", (event, filePath) => {
+    return fileService.deleteItem(filePath);
+});
+
+
+function validateNote(data) {
+    if (
+        !data ||
+        typeof data.title !== "string" ||
+        !data.title.trim() ||
+        data.title.length > 200
+    ) {
+        throw new Error("Invalid note title");
+    }
+
+    const content = data.content ?? "";
+    const category = data.category ?? "Personal";
+
+    if (
+        typeof content !== "string" ||
+        content.length > 50000
+    ) {
+        throw new Error("Invalid note content");
+    }
+
+    const categories = [
+        "Personal",
+        "Work",
+        "Coding",
+        "Learning"
+    ];
+
+    if (!categories.includes(category)) {
+        throw new Error("Invalid category");
+    }
+
+    return {
+        title: data.title.trim(),
+        content,
+        category
+    };
+}
+
+function validateNoteId(id) {
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        throw new Error("Invalid note ID");
+    }
+}
+
+ipcMain.handle("add-note", (event, data) => {
+    return database.addNote(validateNote(data));
+});
+
+ipcMain.handle("get-notes", () => {
+    return database.getNotes();
+});
+
+ipcMain.handle("edit-note", (event, data) => {
+    const note = validateNote(data);
+    validateNoteId(data.id);
+
+    return database.editNote({
+        ...note,
+        id: data.id
+    });
+});
+
+ipcMain.handle("pin-note", (event, data) => {
+    if (!data) {
+        throw new Error("Invalid pin request");
+    }
+
+    validateNoteId(data.id);
+
+    if (typeof data.pinned !== "boolean") {
+        throw new Error("Invalid pin status");
+    }
+
+    return database.pinNote(
+        data.id,
+        data.pinned
+    );
+});
+
+ipcMain.handle("delete-note", (event, id) => {
+    validateNoteId(id);
+    return database.deleteNote(id);
+});
+
 
 app.on("before-quit", () => {
     database.closeDatabase();

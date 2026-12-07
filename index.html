@@ -26,6 +26,9 @@
         <button class="nav-item" data-page="notes">
             Notes
         </button>
+        <button class="nav-item" data-page="files">
+            Files
+        </button>
 
         <button class="nav-item" data-page="settings">
             Settings
@@ -212,11 +215,193 @@
         </section>
 
 
+
         <section id="notes" class="page">
-            <h1>Notes Manager</h1>
-            <p>Coming on Day 5</p>
+
+            <div class="page-header">
+                <div>
+                    <h1>Notes Manager</h1>
+                    <p>Capture and organize your ideas</p>
+                </div>
+
+                <button id="newNoteBtn">
+                    + New Note
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>Total Notes</span>
+                    <h2 id="totalNotes">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Pinned Notes</span>
+                    <h2 id="pinnedNotes">0</h2>
+                </div>
+            </div>
+
+            <div class="card" id="noteFormCard" hidden>
+
+                <h2 id="noteFormHeading">
+                    Create Note
+                </h2>
+
+                <form id="noteForm" class="database-form">
+
+                    <input type="hidden" id="editNoteId">
+
+                    <label for="noteTitle">Title</label>
+
+                    <input id="noteTitle" placeholder="Enter note title" maxlength="200" required>
+
+                    <label for="noteCategory">Category</label>
+
+                    <select id="noteCategory">
+                        <option>Personal</option>
+                        <option>Work</option>
+                        <option>Coding</option>
+                        <option>Learning</option>
+                    </select>
+
+                    <label for="noteContent">Content</label>
+
+                    <textarea id="noteContent" placeholder="Write your note here..." maxlength="50000"
+                        rows="10"></textarea>
+
+                    <p id="noteSaveStatus" role="status"></p>
+
+                    <div class="task-actions">
+                        <button type="submit">
+                            Save Note
+                        </button>
+
+                        <button type="button" id="cancelNoteBtn" class="secondary-btn">
+                            Close
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="task-toolbar">
+
+                <input type="search" id="searchNotes" placeholder="Search notes..." aria-label="Search notes">
+
+                <select id="noteCategoryFilter" aria-label="Filter note category">
+                    <option value="ALL">All Categories</option>
+                    <option>Personal</option>
+                    <option>Work</option>
+                    <option>Coding</option>
+                    <option>Learning</option>
+                </select>
+
+            </div>
+
+            <p id="noteMessage" role="status"></p>
+
+            <div id="notesList"></div>
+
         </section>
 
+
+        <section id="files" class="page">
+
+            <div class="page-header">
+                <div>
+                    <h1>File Manager</h1>
+                    <p>Explore and organize your local files</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Items</span>
+                    <h2 id="fmTotal">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Folders</span>
+                    <h2 id="fmFolders">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Files</span>
+                    <h2 id="fmFiles">0</h2>
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <div class="fm-toolbar">
+
+                    <button id="fmSelect">
+                        Select Folder
+                    </button>
+
+                    <button id="fmBack" disabled>
+                        Back
+                    </button>
+
+                    <button id="fmRefresh" disabled>
+                        Refresh
+                    </button>
+
+                    <button id="fmNewFolder" disabled>
+                        + New Folder
+                    </button>
+
+                </div>
+
+                <p id="fmPath">
+                    No folder selected
+                </p>
+
+                <input id="fmSearch" type="search" placeholder="Search files and folders...">
+
+                <div id="fmActionForm" hidden>
+
+                    <h3 id="fmActionHeading"></h3>
+
+                    <input id="fmActionName" placeholder="Enter name">
+
+                    <button id="fmActionSave">
+                        Save
+                    </button>
+
+                    <button id="fmActionCancel">
+                        Cancel
+                    </button>
+
+                </div>
+
+                <p id="fmMessage" role="status"></p>
+
+            </div>
+
+            <div class="card fm-table-wrapper">
+
+                <table class="fm-table">
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Size</th>
+                            <th>Modified</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="fmList"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
         <section id="settings" class="page">
             <h1>Settings</h1>
             <p>Coming soon</p>
@@ -227,6 +412,9 @@
     <script src="navigation.js"></script>
     <script src="renderer.js"></script>
     <script src="task-manager.js"></script>
+    <script src="notes-manager.js"></script>
+    <script src="file-manager.js"></script>
+
 
 </body>
 

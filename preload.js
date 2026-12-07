@@ -32,5 +32,42 @@ contextBridge.exposeInMainWorld("desktopAPI", {
         ipcRenderer.invoke("update-task", data),
 
     deleteTask: (id) =>
-        ipcRenderer.invoke("delete-task", id)
+        ipcRenderer.invoke("delete-task", id),
+
+    addNote: (data) =>
+        ipcRenderer.invoke("add-note", data),
+
+    getNotes: () =>
+        ipcRenderer.invoke("get-notes"),
+
+    editNote: (data) =>
+        ipcRenderer.invoke("edit-note", data),
+
+    pinNote: (data) =>
+        ipcRenderer.invoke("pin-note", data),
+
+    deleteNote: (id) =>
+        ipcRenderer.invoke("delete-note", id),
+
+
+    selectFileManagerFolder: () =>
+        ipcRenderer.invoke("fm:select-folder"),
+
+    readFileManagerFolder: (folder) =>
+        ipcRenderer.invoke("fm:read-folder", folder),
+
+    createFileManagerFolder: (data) =>
+        ipcRenderer.invoke("fm:create-folder", data),
+
+    renameFileManagerItem: (data) =>
+        ipcRenderer.invoke("fm:rename", data),
+
+    copyFileManagerItem: (data) =>
+        ipcRenderer.invoke("fm:copy", data),
+
+    openFileManagerItem: (filePath) =>
+        ipcRenderer.invoke("fm:open", filePath),
+
+    deleteFileManagerItem: (filePath) =>
+        ipcRenderer.invoke("fm:delete", filePath)
 });
