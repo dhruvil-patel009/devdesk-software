@@ -37,7 +37,24 @@ function createWindow() {
         }
     });
 
-    win.loadFile("index.html");
+
+    const isProduction =
+        app.isPackaged ||
+        process.argv.includes("--production");
+
+    if (isProduction) {
+
+        win.loadFile(
+            path.join(__dirname, "dist", "index.html")
+        );
+
+    } else {
+
+        win.loadURL(
+            "http://127.0.0.1:5173"
+        );
+
+    }
 }
 
 
