@@ -748,9 +748,11 @@ function validateNote(data) {
     }
 
     const categories = [
+        "General",
         "Personal",
         "Work",
         "Coding",
+        "Ideas",
         "Learning"
     ];
 
