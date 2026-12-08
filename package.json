@@ -1,7 +1,7 @@
 {
   "name": "devdesk",
   "productName": "DevDesk",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "A desktop productivity workspace for developers with task management, notes, file management and local data management.",
   "author": "Dhruvil Patel",
   "main": "electron/main.js",
