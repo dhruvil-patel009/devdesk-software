@@ -21,6 +21,9 @@ import SettingToggle from
 import AboutApplication from
     "../components/settings/AboutApplication";
 
+import SoftwareUpdate from
+    "../components/settings/SoftwareUpdate";
+
 import StorageManagement from
     "../components/settings/StorageManagement";
 
@@ -147,6 +150,8 @@ export default function Settings() {
             {saving && <p>Saving preferences...</p>}
 
             <AboutApplication />
+
+            <SoftwareUpdate />
 
             <StorageManagement />
 

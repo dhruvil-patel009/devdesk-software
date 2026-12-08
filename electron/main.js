@@ -53,6 +53,13 @@ const {
     createSplashWindow,
     closeSplashWindow
 } = require("./splash-service");
+const {
+    initializeUpdater,
+    getUpdateStatus,
+    checkForUpdates,
+    downloadUpdate,
+    installUpdate
+} = require("./updater-service");
 
 console.log("Node Version:", process.versions.node);
 const settingsService = require("./settings-service");
@@ -184,7 +191,7 @@ function createWindow() {
     if (isProduction) {
 
         mainWindow.loadFile(
-            path.join(__dirname, "dist", "index.html")
+            path.join(__dirname, "../dist/index.html")
         );
 
     } else {
@@ -696,6 +703,28 @@ secureHandle("window:close", () => {
     return { success: true };
 });
 
+secureHandle("update:get-status", () => {
+    return getUpdateStatus();
+});
+
+secureHandle("update:check", () => {
+    return checkForUpdates();
+});
+
+secureHandle("update:download", () => {
+    return downloadUpdate();
+});
+
+secureHandle("update:install", () => {
+    const result = installUpdate();
+
+    if (result.success) {
+        isQuitting = true;
+    }
+
+    return result;
+});
+
 
 
 function validateNote(data) {
@@ -859,6 +888,19 @@ if (!gotTheLock) {
 
         createMenu();
         createWindow();
+
+        initializeUpdater(() => mainWindow);
+
+        if (app.isPackaged) {
+            setTimeout(() => {
+                checkForUpdates().catch(() => {
+                    logger.warn(
+                        "Startup update check failed",
+                        "UPDATER"
+                    );
+                });
+            }, 10000);
+        }
 
         const savedSettings =
             await settingsService.getSettings();

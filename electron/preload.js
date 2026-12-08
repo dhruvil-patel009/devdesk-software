@@ -166,4 +166,38 @@ contextBridge.exposeInMainWorld("desktopAPI", {
     closeWindow: () =>
         ipcRenderer.invoke("window:close"),
 
+    getUpdateStatus: () =>
+        ipcRenderer.invoke("update:get-status"),
+
+    checkForUpdates: () =>
+        ipcRenderer.invoke("update:check"),
+
+    downloadUpdate: () =>
+        ipcRenderer.invoke("update:download"),
+
+    installUpdate: () =>
+        ipcRenderer.invoke("update:install"),
+
+    onUpdateStatus: (callback) => {
+        if (typeof callback !== "function") {
+            throw new Error("Invalid callback");
+        }
+
+        const listener = (event, data) => {
+            callback(data);
+        };
+
+        ipcRenderer.on(
+            "update:status",
+            listener
+        );
+
+        return () => {
+            ipcRenderer.removeListener(
+                "update:status",
+                listener
+            );
+        };
+    },
+
 });

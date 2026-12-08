@@ -12,24 +12,79 @@
     "dev:electron": "wait-on http://127.0.0.1:5173 && electron .",
     "build": "vite build",
     "preview:desktop": "npm run build && electron . --production",
+    "pack": "npm run build && electron-builder --dir --win --x64",
+    "dist:win": "npm run build && electron-builder --win nsis --x64",
+    "dist:portable": "npm run build && electron-builder --win portable --x64",
     "generate:icons": "node scripts/generate-icons.cjs"
   },
   "keywords": [],
-  "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",
     "concurrently": "^10.1.0",
     "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "png-to-ico": "^3.0.2",
     "sharp": "^0.35.6",
     "vite": "^8.4.1",
     "wait-on": "^9.5.1"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "lucide-react": "^1.88.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "build": {
+    "appId": "com.devdesk.app",
+    "productName": "DevDesk",
+    "asar": true,
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "dhruvil-patel009",
+        "repo": "devdesk-software",
+        "releaseType": "release"
+      }
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "assets/icons"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icons/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DevDesk",
+      "installerIcon": "assets/icons/icon.ico",
+      "uninstallerIcon": "assets/icons/icon.ico",
+      "installerHeaderIcon": "assets/icons/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "DevDesk-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "DevDesk-Portable-${version}.${ext}"
+    }
   }
 }
