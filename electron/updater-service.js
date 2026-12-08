@@ -135,162 +135,167 @@ function initializeUpdater(windowProvider) {
         }
     );
 
-    autoUpdater.on("error", () => {
-
-        updateState({
-            status: "error",
-            message: "Unable to complete software update"
-        });
-
-        logger.error(
-            "Application update failed",
-            "UPDATER"
-        );
-    });
-}
-
-function getUpdateStatus() {
-
-    return {
-        success: true,
-        ...state
-    };
-}
-
-async function checkForUpdates() {
-
-    if (!app.isPackaged) {
-
-        return {
-            success: false,
-            message:
-                "Updates are available only in the installed application"
-        };
-    }
-
-    if (
-        ["checking", "downloading", "downloaded", "installing"]
-            .includes(state.status)
-    ) {
-        return getUpdateStatus();
-    }
-
-    updateState({
-        status: "checking",
-        progress: 0,
-        latestVersion: null,
-        message: "Checking for updates..."
-    });
-
-    try {
-
-        await autoUpdater.checkForUpdates();
-
-        return getUpdateStatus();
-
-    } catch {
-
-        updateState({
-            status: "error",
-            message: "Unable to check for updates"
-        });
-
-        return {
-            success: false,
-            message: state.message
-        };
-    }
-}
-
-async function downloadUpdate() {
-
-    if (
-        !app.isPackaged ||
-        state.status !== "available"
-    ) {
-
-        return {
-            success: false,
-            message: "No update available for download"
-        };
-    }
-
-    updateState({
-        status: "downloading",
-        progress: 0,
-        message: "Starting update download..."
-    });
-
-    try {
-
-        await autoUpdater.downloadUpdate();
-
-        return getUpdateStatus();
-
-    } catch {
-
-        updateState({
-            status: "error",
-            message: "Update download failed"
-        });
-
-        return {
-            success: false,
-            message: state.message
-        };
-    }
-}
-
-function installUpdate() {
-
-    if (
-        !app.isPackaged ||
-        state.status !== "downloaded"
-    ) {
-
-        return {
-            success: false,
-            message: "No downloaded update available"
-        };
-    }
-
-    updateState({
-        status: "installing",
-        message: "Installing update..."
-    });
-
-    logger.info(
-        "Application update installation requested",
-        "UPDATER"
-    );
-
-    setImmediate(() => {
-
-        try {
-
-            autoUpdater.quitAndInstall(
-                false,
-                true
-            );
-
-        } catch {
+        autoUpdater.on("error", err => {
 
             updateState({
                 status: "error",
-                message: "Unable to install update"
+                message: "Unable to complete software update"
             });
-        }
-    });
 
-    return {
-        success: true
-    };
-}
+            logger.error(
+                `Application update failed: ${err?.message || "Unknown error"}`,
+                "UPDATER"
+            );
+        });
+    }
+
+function getUpdateStatus() {
+
+            return {
+                success: true,
+                ...state
+            };
+        }
+
+async function checkForUpdates() {
+
+            if (!app.isPackaged) {
+
+                return {
+                    success: false,
+                    message:
+                        "Updates are available only in the installed application"
+                };
+            }
+
+            if (
+                ["checking", "downloading", "downloaded", "installing"]
+                    .includes(state.status)
+            ) {
+                return getUpdateStatus();
+            }
+
+            updateState({
+                status: "checking",
+                progress: 0,
+                latestVersion: null,
+                message: "Checking for updates..."
+            });
+
+            try {
+
+                await autoUpdater.checkForUpdates();
+
+                return getUpdateStatus();
+
+            } catch (err) {
+
+                logger.error(
+                    `Update check error: ${err?.message || "Unknown error"}`,
+                    "UPDATER"
+                );
+
+                updateState({
+                    status: "error",
+                    message: "Unable to check for updates"
+                });
+
+                return {
+                    success: false,
+                    message: state.message
+                };
+            }
+        }
+
+async function downloadUpdate() {
+
+            if (
+                !app.isPackaged ||
+                state.status !== "available"
+            ) {
+
+                return {
+                    success: false,
+                    message: "No update available for download"
+                };
+            }
+
+            updateState({
+                status: "downloading",
+                progress: 0,
+                message: "Starting update download..."
+            });
+
+            try {
+
+                await autoUpdater.downloadUpdate();
+
+                return getUpdateStatus();
+
+            } catch {
+
+                updateState({
+                    status: "error",
+                    message: "Update download failed"
+                });
+
+                return {
+                    success: false,
+                    message: state.message
+                };
+            }
+        }
+
+function installUpdate() {
+
+            if (
+                !app.isPackaged ||
+                state.status !== "downloaded"
+            ) {
+
+                return {
+                    success: false,
+                    message: "No downloaded update available"
+                };
+            }
+
+            updateState({
+                status: "installing",
+                message: "Installing update..."
+            });
+
+            logger.info(
+                "Application update installation requested",
+                "UPDATER"
+            );
+
+            setImmediate(() => {
+
+                try {
+
+                    autoUpdater.quitAndInstall(
+                        false,
+                        true
+                    );
+
+                } catch {
+
+                    updateState({
+                        status: "error",
+                        message: "Unable to install update"
+                    });
+                }
+            });
+
+            return {
+                success: true
+            };
+        }
 
 module.exports = {
-    initializeUpdater,
-    getUpdateStatus,
-    checkForUpdates,
-    downloadUpdate,
-    installUpdate
-};
+            initializeUpdater,
+            getUpdateStatus,
+            checkForUpdates,
+            downloadUpdate,
+            installUpdate
+        };
