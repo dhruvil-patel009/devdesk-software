@@ -2,6 +2,15 @@
 const { DatabaseSync } = require("node:sqlite");
 const { app } = require("electron");
 const path = require("node:path");
+const {
+    validateId,
+    validateTask,
+    validateNote,
+    validateStatus,
+    validatePinned,
+    validateImportRecords
+} = require("./validation-service");
+const { logger } = require("./logger-service");
 
 let db;
 
@@ -89,6 +98,8 @@ function migrateDatabase() {
 }
 
 function addTask(data) {
+    data = validateTask(data);
+
     const result = db.prepare(`
         INSERT INTO tasks (
             title,
@@ -102,6 +113,11 @@ function addTask(data) {
         data.description,
         data.priority,
         data.due_date
+    );
+
+    logger.info(
+        "Task created successfully",
+        "TASKS"
     );
 
     return {
@@ -118,6 +134,9 @@ function getTasks() {
 }
 
 function editTask(data) {
+    const id = validateId(data?.id);
+    data = validateTask(data);
+
     const result = db.prepare(`
         UPDATE tasks
         SET title = ?,
@@ -131,8 +150,15 @@ function editTask(data) {
         data.description,
         data.priority,
         data.due_date,
-        data.id
+        id
     );
+
+    if (result.changes > 0) {
+        logger.info(
+            "Task updated successfully",
+            "TASKS"
+        );
+    }
 
     return {
         success: result.changes > 0
@@ -140,6 +166,9 @@ function editTask(data) {
 }
 
 function updateTask(id, status) {
+    id = validateId(id);
+    status = validateStatus(status);
+
     const result = db.prepare(`
         UPDATE tasks
         SET status = ?,
@@ -147,20 +176,40 @@ function updateTask(id, status) {
         WHERE id = ?
     `).run(status, id);
 
+    if (result.changes > 0) {
+        logger.info(
+            "Task status updated",
+            "TASKS"
+        );
+    }
+
     return {
         success: result.changes > 0
     };
 }
 
 function deleteTask(id) {
+    id = validateId(id);
+
     const result = db.prepare(`
         DELETE FROM tasks
         WHERE id = ?
     `).run(id);
 
+    if (result.changes > 0) {
+        logger.info(
+            "Task deleted",
+            "TASKS"
+        );
+    }
+
     return {
         success: result.changes > 0
     };
+}
+
+function getDatabase() {
+    return db;
 }
 
 function closeDatabase() {
@@ -172,6 +221,8 @@ function closeDatabase() {
 
 
 function addNote(data) {
+    data = validateNote(data);
+
     const result = db.prepare(`
         INSERT INTO notes (
             title, content, category
@@ -181,6 +232,11 @@ function addNote(data) {
         data.title,
         data.content,
         data.category
+    );
+
+    logger.info(
+        "Note created successfully",
+        "NOTES"
     );
 
     return {
@@ -199,6 +255,9 @@ function getNotes() {
 }
 
 function editNote(data) {
+    const id = validateId(data?.id);
+    data = validateNote(data);
+
     const result = db.prepare(`
         UPDATE notes
         SET title = ?,
@@ -210,8 +269,15 @@ function editNote(data) {
         data.title,
         data.content,
         data.category,
-        data.id
+        id
     );
+
+    if (result.changes > 0) {
+        logger.info(
+            "Note updated successfully",
+            "NOTES"
+        );
+    }
 
     return {
         success: result.changes > 0
@@ -219,11 +285,14 @@ function editNote(data) {
 }
 
 function pinNote(id, pinned) {
+    id = validateId(id);
+    pinned = validatePinned(pinned);
+
     const result = db.prepare(`
         UPDATE notes
         SET is_pinned = ?
         WHERE id = ?
-    `).run(pinned ? 1 : 0, id);
+    `).run(pinned, id);
 
     return {
         success: result.changes > 0
@@ -231,14 +300,171 @@ function pinNote(id, pinned) {
 }
 
 function deleteNote(id) {
+    id = validateId(id);
+
     const result = db.prepare(`
         DELETE FROM notes
         WHERE id = ?
     `).run(id);
 
+    if (result.changes > 0) {
+        logger.info(
+            "Note deleted",
+            "NOTES"
+        );
+    }
+
     return {
         success: result.changes > 0
     };
+}
+
+function isDuplicateTask(task) {
+    const existing = db.prepare(`
+        SELECT id FROM tasks
+        WHERE title = ?
+        AND description = ?
+        AND priority = ?
+        AND status = ?
+        AND due_date IS ?
+    `).get(
+        task.title,
+        task.description,
+        task.priority,
+        task.status,
+        task.due_date ?? null
+    );
+
+    return Boolean(existing);
+}
+
+function importTasks(records) {
+    records = validateImportRecords(
+        records,
+        "tasks"
+    );
+
+    const insertStmt = db.prepare(`
+        INSERT INTO tasks (
+            title,
+            description,
+            status,
+            priority,
+            due_date
+        )
+        VALUES (?, ?, ?, ?, ?)
+    `);
+
+    let inserted = 0;
+    let skipped = 0;
+
+    db.exec("BEGIN");
+
+    try {
+        for (const task of records) {
+            if (isDuplicateTask(task)) {
+                skipped += 1;
+                continue;
+            }
+
+            insertStmt.run(
+                task.title,
+                task.description,
+                task.status,
+                task.priority,
+                task.due_date ?? null
+            );
+
+            inserted += 1;
+        }
+
+        db.exec("COMMIT");
+
+        logger.info(
+            "Task import completed",
+            "TASKS"
+        );
+
+        return {
+            success: true,
+            inserted,
+            skipped
+        };
+    } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+    }
+}
+
+function isDuplicateNote(note) {
+    const existing = db.prepare(`
+        SELECT id FROM notes
+        WHERE title = ?
+        AND content = ?
+        AND category = ?
+    `).get(
+        note.title,
+        note.content,
+        note.category
+    );
+
+    return Boolean(existing);
+}
+
+function importNotes(records) {
+    records = validateImportRecords(
+        records,
+        "notes"
+    );
+
+    const insertStmt = db.prepare(`
+        INSERT INTO notes (
+            title,
+            content,
+            category,
+            is_pinned
+        )
+        VALUES (?, ?, ?, ?)
+    `);
+
+    let inserted = 0;
+    let skipped = 0;
+
+    db.exec("BEGIN");
+
+    try {
+        for (const note of records) {
+            if (isDuplicateNote(note)) {
+                skipped += 1;
+                continue;
+            }
+
+            insertStmt.run(
+                note.title,
+                note.content,
+                note.category,
+                note.is_pinned === 1 ? 1 : 0
+            );
+
+            inserted += 1;
+        }
+
+        db.exec("COMMIT");
+
+        logger.info(
+            "Note import completed",
+            "NOTES"
+        );
+
+        return {
+            success: true,
+            inserted,
+            skipped
+        };
+    } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+    }
 }
 
 
@@ -249,6 +475,7 @@ module.exports = {
     editTask,
     updateTask,
     deleteTask,
+    getDatabase,
     closeDatabase,
 
     // Notes Manager
@@ -256,5 +483,11 @@ module.exports = {
     getNotes,
     editNote,
     pinNote,
-    deleteNote
+    deleteNote,
+
+    // Import / Export
+    importTasks,
+    importNotes,
+    isDuplicateTask,
+    isDuplicateNote
 };

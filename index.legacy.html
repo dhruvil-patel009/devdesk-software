@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+    <title>DevDesk</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+
+    <div class="sidebar">
+        <h2>DevDesk</h2>
+
+        <button class="nav-item active" data-page="dashboard">
+            Dashboard
+        </button>
+
+        <button class="nav-item" data-page="tasks">
+            Task Manager
+        </button>
+
+        <button class="nav-item" data-page="notes">
+            Notes
+        </button>
+        <button class="nav-item" data-page="files">
+            Files
+        </button>
+
+        <button class="nav-item" data-page="settings">
+            Settings
+        </button>
+    </div>
+
+
+
+
+
+    <main class="content">
+
+
+        <section id="dashboard" class="page active">
+
+            <span class="badge">VERSION 1.1</span>
+
+            <h1>Welcome to DevDesk</h1>
+
+            <p>Your desktop productivity software.</p>
+
+            <div class="card">
+                <h2>System Information</h2>
+
+                <p id="platform">Loading...</p>
+
+                <button id="checkBtn">
+                    Check Application
+                </button>
+
+                <p id="result"></p>
+            </div>
+
+            <div class="card">
+                <h2>Advanced System Information</h2>
+
+                <button id="systemInfoBtn">
+                    Get System Information
+                </button>
+
+                <div id="systemInfoResult" class="system-grid">
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>File &amp; Folder Manager</h2>
+
+                <button id="selectFileBtn">
+                    Select File
+                </button>
+
+                <button id="selectFolderBtn">
+                    Select Folder
+                </button>
+
+                <p id="selectedPath">
+                    No file or folder selected.
+                </p>
+            </div>
+
+            <div class="card">
+                <h2>Desktop Notifications</h2>
+
+                <button id="notificationBtn">
+                    Send Test Notification
+                </button>
+
+                <p id="notificationResult"></p>
+            </div>
+
+        </section>
+
+
+
+        <section id="tasks" class="page">
+
+            <div class="page-header">
+                <div>
+                    <h1>Task Manager</h1>
+                    <p>Manage your daily tasks</p>
+                </div>
+
+                <button id="newTaskBtn">
+                    + New Task
+                </button>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Tasks</span>
+                    <h2 id="totalTasks">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Pending</span>
+                    <h2 id="pendingTasks">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Completed</span>
+                    <h2 id="completedTasks">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>High Priority</span>
+                    <h2 id="highPriorityTasks">0</h2>
+                </div>
+
+            </div>
+
+            <div id="taskFormCard" class="card" hidden>
+
+                <h2 id="formHeading">Create Task</h2>
+
+                <form id="taskForm" class="database-form">
+
+                    <input type="hidden" id="editTaskId">
+
+                    <label for="taskTitle">Task Title</label>
+
+                    <input id="taskTitle" type="text" placeholder="Enter task title" maxlength="200" required>
+
+                    <label for="taskDescription">
+                        Description
+                    </label>
+
+                    <textarea id="taskDescription" maxlength="2000" placeholder="Enter task details"></textarea>
+
+                    <label for="taskPriority">
+                        Priority
+                    </label>
+
+                    <select id="taskPriority">
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM" selected>
+                            Medium
+                        </option>
+                        <option value="HIGH">High</option>
+                    </select>
+
+                    <label for="taskDueDate">
+                        Due Date
+                    </label>
+
+                    <input type="date" id="taskDueDate">
+
+                    <div class="task-actions">
+                        <button type="submit">
+                            Save Task
+                        </button>
+
+                        <button type="button" id="cancelTaskBtn" class="secondary-btn">
+                            Cancel
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="task-toolbar">
+
+                <input type="search" id="searchTasks" placeholder="Search tasks..." aria-label="Search tasks">
+
+                <select id="statusFilter" aria-label="Filter by status">
+                    <option value="ALL">All Status</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="COMPLETED">Completed</option>
+                </select>
+
+                <select id="priorityFilter" aria-label="Filter by priority">
+                    <option value="ALL">All Priorities</option>
+                    <option value="HIGH">High</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="LOW">Low</option>
+                </select>
+
+            </div>
+
+            <p id="databaseResult" role="status"></p>
+
+            <div id="taskList"></div>
+
+        </section>
+
+
+
+        <section id="notes" class="page">
+
+            <div class="page-header">
+                <div>
+                    <h1>Notes Manager</h1>
+                    <p>Capture and organize your ideas</p>
+                </div>
+
+                <button id="newNoteBtn">
+                    + New Note
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>Total Notes</span>
+                    <h2 id="totalNotes">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Pinned Notes</span>
+                    <h2 id="pinnedNotes">0</h2>
+                </div>
+            </div>
+
+            <div class="card" id="noteFormCard" hidden>
+
+                <h2 id="noteFormHeading">
+                    Create Note
+                </h2>
+
+                <form id="noteForm" class="database-form">
+
+                    <input type="hidden" id="editNoteId">
+
+                    <label for="noteTitle">Title</label>
+
+                    <input id="noteTitle" placeholder="Enter note title" maxlength="200" required>
+
+                    <label for="noteCategory">Category</label>
+
+                    <select id="noteCategory">
+                        <option>Personal</option>
+                        <option>Work</option>
+                        <option>Coding</option>
+                        <option>Learning</option>
+                    </select>
+
+                    <label for="noteContent">Content</label>
+
+                    <textarea id="noteContent" placeholder="Write your note here..." maxlength="50000"
+                        rows="10"></textarea>
+
+                    <p id="noteSaveStatus" role="status"></p>
+
+                    <div class="task-actions">
+                        <button type="submit">
+                            Save Note
+                        </button>
+
+                        <button type="button" id="cancelNoteBtn" class="secondary-btn">
+                            Close
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="task-toolbar">
+
+                <input type="search" id="searchNotes" placeholder="Search notes..." aria-label="Search notes">
+
+                <select id="noteCategoryFilter" aria-label="Filter note category">
+                    <option value="ALL">All Categories</option>
+                    <option>Personal</option>
+                    <option>Work</option>
+                    <option>Coding</option>
+                    <option>Learning</option>
+                </select>
+
+            </div>
+
+            <p id="noteMessage" role="status"></p>
+
+            <div id="notesList"></div>
+
+        </section>
+
+
+        <section id="files" class="page">
+
+            <div class="page-header">
+                <div>
+                    <h1>File Manager</h1>
+                    <p>Explore and organize your local files</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Items</span>
+                    <h2 id="fmTotal">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Folders</span>
+                    <h2 id="fmFolders">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Files</span>
+                    <h2 id="fmFiles">0</h2>
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <div class="fm-toolbar">
+
+                    <button id="fmSelect">
+                        Select Folder
+                    </button>
+
+                    <button id="fmBack" disabled>
+                        Back
+                    </button>
+
+                    <button id="fmRefresh" disabled>
+                        Refresh
+                    </button>
+
+                    <button id="fmNewFolder" disabled>
+                        + New Folder
+                    </button>
+
+                </div>
+
+                <p id="fmPath">
+                    No folder selected
+                </p>
+
+                <input id="fmSearch" type="search" placeholder="Search files and folders...">
+
+                <div id="fmActionForm" hidden>
+
+                    <h3 id="fmActionHeading"></h3>
+
+                    <input id="fmActionName" placeholder="Enter name">
+
+                    <button id="fmActionSave">
+                        Save
+                    </button>
+
+                    <button id="fmActionCancel">
+                        Cancel
+                    </button>
+
+                </div>
+
+                <p id="fmMessage" role="status"></p>
+
+            </div>
+
+            <div class="card fm-table-wrapper">
+
+                <table class="fm-table">
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Size</th>
+                            <th>Modified</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="fmList"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+        <section id="settings" class="page">
+            <h1>Settings</h1>
+            <p>Coming soon</p>
+        </section>
+
+    </main>
+
+    <script src="navigation.js"></script>
+    <script src="renderer.js"></script>
+    <script src="task-manager.js"></script>
+    <script src="notes-manager.js"></script>
+    <script src="file-manager.js"></script>
+
+
+</body>
+
+</html>

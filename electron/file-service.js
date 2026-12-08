@@ -3,66 +3,21 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { shell } = require("electron");
 
-let rootFolder = null;
+const {
+    authorizeFolder,
+    getAllowedRoot,
+    assertAuthorizedPath,
+    assertNewPath
+} = require("./file-security-service");
 
 async function setRoot(folderPath) {
-    rootFolder = await fs.realpath(folderPath);
-    return readFolder(rootFolder);
-}
-
-async function safePath(targetPath) {
-    if (!rootFolder) {
-        throw new Error("Select a folder first");
-    }
-
-    const resolved = await fs.realpath(targetPath);
-    const relative = path.relative(rootFolder, resolved);
-
-    if (
-        relative === ".." ||
-        relative.startsWith(".." + path.sep) ||
-        path.isAbsolute(relative)
-    ) {
-        throw new Error("Access outside selected folder");
-    }
-
-    return resolved;
-}
-
-function validateName(name) {
-    if (
-        typeof name !== "string" ||
-        !name.trim() ||
-        name === "." ||
-        name === ".." ||
-        /[<>:"/\\|?*\x00-\x1F]/.test(name) ||
-        /[. ]$/.test(name) ||
-        /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\.|$)/i.test(name)
-    ) {
-        throw new Error("Invalid file or folder name");
-    }
-
-    return name;
-}
-
-async function safeItem(targetPath) {
-    const info = await fs.lstat(targetPath);
-
-    if (info.isSymbolicLink()) {
-        throw new Error("Symbolic links are not supported");
-    }
-
-    const resolved = await safePath(targetPath);
-
-    if (resolved === rootFolder) {
-        throw new Error("Cannot modify the root folder");
-    }
-
-    return resolved;
+    const root = await authorizeFolder(folderPath);
+    return readFolder(root);
 }
 
 async function readFolder(folderPath) {
-    const folder = await safePath(folderPath);
+    const folder = await assertAuthorizedPath(folderPath);
+    const rootFolder = getAllowedRoot();
 
     const entries = await fs.readdir(folder, {
         withFileTypes: true
@@ -109,29 +64,26 @@ async function readFolder(folderPath) {
 }
 
 async function createFolder(folderPath, name) {
-    const folder = await safePath(folderPath);
-
-    await fs.mkdir(
-        path.join(folder, validateName(name))
+    const targetPath = await assertNewPath(
+        folderPath,
+        name
     );
+
+    await fs.mkdir(targetPath);
 
     return { success: true };
 }
 
 async function renameItem(oldPath, newName) {
-    const source = await safeItem(oldPath);
-
-    const destination = path.join(
-        path.dirname(source),
-        validateName(newName)
+    const source = await assertAuthorizedPath(
+        oldPath,
+        false
     );
 
-    try {
-        await fs.lstat(destination);
-        throw new Error("Name already exists");
-    } catch (error) {
-        if (error.code !== "ENOENT") throw error;
-    }
+    const destination = await assertNewPath(
+        path.dirname(source),
+        newName
+    );
 
     await fs.rename(source, destination);
 
@@ -139,8 +91,10 @@ async function renameItem(oldPath, newName) {
 }
 
 async function copyFile(filePath, folderPath, newName) {
-    const source = await safeItem(filePath);
-    const folder = await safePath(folderPath);
+    const source = await assertAuthorizedPath(
+        filePath,
+        false
+    );
 
     const stats = await fs.stat(source);
 
@@ -148,9 +102,9 @@ async function copyFile(filePath, folderPath, newName) {
         throw new Error("Only files can be copied");
     }
 
-    const destination = path.join(
-        folder,
-        validateName(newName)
+    const destination = await assertNewPath(
+        folderPath,
+        newName
     );
 
     const { constants } = require("node:fs");
@@ -165,7 +119,10 @@ async function copyFile(filePath, folderPath, newName) {
 }
 
 async function openFile(filePath) {
-    const source = await safeItem(filePath);
+    const source = await assertAuthorizedPath(
+        filePath,
+        false
+    );
     const stats = await fs.stat(source);
 
     if (!stats.isFile()) {
@@ -174,8 +131,9 @@ async function openFile(filePath) {
 
     const allowed = [
         ".txt", ".md", ".pdf",
-        ".png", ".jpg", ".jpeg",
-        ".webp", ".csv"
+        ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
+        ".png", ".jpg", ".jpeg", ".webp",
+        ".csv", ".json"
     ];
 
     if (!allowed.includes(
@@ -192,7 +150,10 @@ async function openFile(filePath) {
 }
 
 async function deleteItem(targetPath) {
-    const source = await safeItem(targetPath);
+    const source = await assertAuthorizedPath(
+        targetPath,
+        false
+    );
 
     await shell.trashItem(source);
 
