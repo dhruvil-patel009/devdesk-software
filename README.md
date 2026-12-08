@@ -215,9 +215,43 @@ For each release:
 
 Do not manually edit generated update metadata or embed publishing credentials in the application.
 
-## Screenshots
 
-Add screenshots of the Dashboard, Task Manager, Notes Manager, File Manager and Settings here when final screenshots are available.
+
+## Application Screenshots
+
+### Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Task Manager
+![Task Manager](docs/screenshots/tasks.png)
+
+### Notes Manager
+![Notes Manager](docs/screenshots/notes.png)
+
+### File Manager
+![File Manager](docs/screenshots/file-manager.png)
+
+### Import / Export
+![Import Export](docs/screenshots/import-export.png)
+
+### Storage
+![Storage](docs/screenshots/storage.png)
+
+### Backup and Restore
+![Backup and Restore](docs/screenshots/backup-and-restore.png)
+
+### Application Logs
+![Application Logs](docs/screenshots/application-logs.png)
+
+### Settings
+![Settings](docs/screenshots/settings.png)
+
+### Software Updates
+![Software Updates](docs/screenshots/software-updates.png)
+
+### About
+![About](docs/screenshots/about.png)
+
 
 ## Release Readiness
 
