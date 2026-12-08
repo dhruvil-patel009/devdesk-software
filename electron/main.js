@@ -43,6 +43,16 @@ const {
     handleError,
     registerGlobalErrorHandlers
 } = require("./error-service");
+const {
+    getLogs,
+    exportLogs,
+    clearLogs,
+    openLogsFolder
+} = require("./log-viewer-service");
+const {
+    createSplashWindow,
+    closeSplashWindow
+} = require("./splash-service");
 
 console.log("Node Version:", process.versions.node);
 const settingsService = require("./settings-service");
@@ -81,6 +91,13 @@ function createWindow() {
         minWidth: 800,
         minHeight: 500,
         title: "DevDesk",
+        frame: false,
+        icon: path.join(
+            __dirname,
+            "../assets/icons/icon.png"
+        ),
+        show: false,
+        backgroundColor: "#0F172A",
         webPreferences: {
             preload: path.join(__dirname, "preload.js"),
             contextIsolation: true,
@@ -100,6 +117,18 @@ function createWindow() {
         "WINDOW"
     );
 
+    mainWindow.webContents.on(
+        "render-process-gone",
+        (event, details) => {
+            if (details.reason !== "clean-exit") {
+                logger.error(
+                    `Renderer process terminated: ${details.reason}`,
+                    "WINDOW"
+                );
+            }
+        }
+    );
+
     mainWindow.on("close", (event) => {
         if (
             !isQuitting &&
@@ -110,6 +139,43 @@ function createWindow() {
             mainWindow.hide();
         }
     });
+
+    mainWindow.once("ready-to-show", () => {
+        closeSplashWindow();
+
+        mainWindow.show();
+
+        logger.info(
+            "DevDesk workspace ready",
+            "WINDOW"
+        );
+    });
+
+    mainWindow.webContents.on(
+        "did-fail-load",
+        (
+            event,
+            errorCode,
+            errorDescription,
+            validatedURL,
+            isMainFrame
+        ) => {
+            if (!isMainFrame || errorCode === -3) {
+                return;
+            }
+
+            closeSplashWindow();
+
+            logger.error(
+                "Main window failed to load",
+                "WINDOW"
+            );
+
+            if (!mainWindow.isDestroyed()) {
+                mainWindow.show();
+            }
+        }
+    );
 
     const isProduction =
         app.isPackaged ||
@@ -570,6 +636,66 @@ secureHandle(
     }
 );
 
+secureHandle("logs:get", () => {
+    return getLogs();
+});
+
+secureHandle("logs:export", () => {
+    return exportLogs();
+});
+
+secureHandle("logs:clear", () => {
+    return clearLogs();
+});
+
+secureHandle("logs:open-folder", () => {
+    return openLogsFolder();
+});
+
+let lastRendererError = 0;
+
+secureHandle("logs:renderer-error", () => {
+    const now = Date.now();
+
+    if (now - lastRendererError >= 5000) {
+        lastRendererError = now;
+
+        logger.error(
+            "React rendering error detected",
+            "RENDERER"
+        );
+    }
+
+    return {
+        success: true
+    };
+});
+
+secureHandle("window:minimize", () => {
+    mainWindow.minimize();
+
+    return { success: true };
+});
+
+secureHandle("window:toggle-maximize", () => {
+    if (mainWindow.isMaximized()) {
+        mainWindow.unmaximize();
+    } else {
+        mainWindow.maximize();
+    }
+
+    return {
+        success: true,
+        maximized: mainWindow.isMaximized()
+    };
+});
+
+secureHandle("window:close", () => {
+    mainWindow.close();
+
+    return { success: true };
+});
+
 
 
 function validateNote(data) {
@@ -701,6 +827,10 @@ if (!gotTheLock) {
         }
     });
 
+    if (process.platform === "win32") {
+        app.setAppUserModelId("com.devdesk.app");
+    }
+
     app.whenReady().then(async () => {
         initializeLogger();
         registerGlobalErrorHandlers();
@@ -717,6 +847,8 @@ if (!gotTheLock) {
 
         configureCSP(session.defaultSession);
         configurePermissions(session.defaultSession);
+
+        createSplashWindow();
 
         database.initializeDatabase();
 
@@ -744,6 +876,7 @@ if (!gotTheLock) {
             }
         });
     }).catch((error) => {
+        closeSplashWindow();
         console.error("Startup failed:", error);
         app.quit();
     });

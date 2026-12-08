@@ -30,6 +30,9 @@ import BackupRestore from
 import ImportExport from
     "../components/settings/ImportExport";
 
+import LogViewer from
+    "../components/settings/LogViewer";
+
 export default function Settings() {
 
     const {
@@ -150,6 +153,8 @@ export default function Settings() {
             <BackupRestore />
 
             <ImportExport />
+
+            <LogViewer />
 
         </div>
     );

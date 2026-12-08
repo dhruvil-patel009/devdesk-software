@@ -7,6 +7,8 @@ import {
     Settings
 } from "lucide-react";
 
+import logo from "../../assets/logo.svg";
+
 const menuItems = [
     {
         id: "dashboard",
@@ -42,7 +44,21 @@ export default function Sidebar({
     return (
         <aside className="sidebar">
 
-            <h2 className="logo">DevDesk</h2>
+            <div className="sidebar-brand">
+
+                <img
+                    src={logo}
+                    alt="DevDesk logo"
+                    width="38"
+                    height="38"
+                />
+
+                <div>
+                    <h3>DevDesk</h3>
+                    <small>Developer Workspace</small>
+                </div>
+
+            </div>
 
             <p className="menu-label">
                 WORKSPACE

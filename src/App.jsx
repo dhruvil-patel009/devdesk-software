@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 
+import TitleBar from "./components/layout/TitleBar";
 import Sidebar from "./components/layout/Sidebar";
 import Dashboard from "./pages/Dashboard";
 import TaskManager from "./pages/TaskManager";
@@ -42,18 +43,28 @@ export default function App() {
     }
 
     return (
-        <div className="app-layout">
+        <div className="desktop-shell">
 
-            <Sidebar
-                activePage={activePage}
-                setActivePage={setActivePage}
-            />
+            <TitleBar />
 
-            <main className="main-content">
+            <div className="desktop-content">
 
-                {renderPage()}
+                <div className="app-layout">
 
-            </main>
+                    <Sidebar
+                        activePage={activePage}
+                        setActivePage={setActivePage}
+                    />
+
+                    <main className="main-content">
+
+                        {renderPage()}
+
+                    </main>
+
+                </div>
+
+            </div>
 
         </div>
     );

@@ -1,7 +1,9 @@
 {
   "name": "devdesk",
+  "productName": "DevDesk",
   "version": "2.0.0",
-  "description": "",
+  "description": "A desktop productivity workspace for developers with task management, notes, file management and local data management.",
+  "author": "Dhruvil Patel",
   "main": "electron/main.js",
   "scripts": {
     "start": "npm run dev",
@@ -9,7 +11,8 @@
     "dev:react": "vite",
     "dev:electron": "wait-on http://127.0.0.1:5173 && electron .",
     "build": "vite build",
-    "preview:desktop": "npm run build && electron . --production"
+    "preview:desktop": "npm run build && electron . --production",
+    "generate:icons": "node scripts/generate-icons.cjs"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +22,8 @@
     "@vitejs/plugin-react": "^6.3.1",
     "concurrently": "^10.1.0",
     "electron": "^45.6.1",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.6",
     "vite": "^8.4.1",
     "wait-on": "^9.5.1"
   },

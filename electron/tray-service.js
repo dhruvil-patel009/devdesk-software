@@ -17,7 +17,7 @@ function createTray(mainWindow, onQuit) {
 
     const iconPath = path.join(
         __dirname,
-        "../assets/icon.png"
+        "../assets/icons/tray.png"
     );
 
     const image =
@@ -33,7 +33,7 @@ function createTray(mainWindow, onQuit) {
     }));
 
     tray.setToolTip(
-        "DevDesk - Productivity Workspace"
+        "DevDesk - Developer Productivity Workspace"
     );
 
     const contextMenu = Menu.buildFromTemplate([

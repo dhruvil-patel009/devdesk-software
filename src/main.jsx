@@ -9,12 +9,17 @@ import {
     SettingsProvider
 } from "./context/SettingsContext";
 
+import ErrorBoundary from
+    "./components/common/ErrorBoundary";
+
 ReactDOM.createRoot(
     document.getElementById("root")
 ).render(
     <React.StrictMode>
-        <SettingsProvider>
-            <App />
-        </SettingsProvider>
+        <ErrorBoundary>
+            <SettingsProvider>
+                <App />
+            </SettingsProvider>
+        </ErrorBoundary>
     </React.StrictMode>
 );

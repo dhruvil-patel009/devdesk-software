@@ -140,4 +140,30 @@ contextBridge.exposeInMainWorld("desktopAPI", {
             records
         ),
 
+    getLogs: () =>
+        ipcRenderer.invoke("logs:get"),
+
+    exportLogs: () =>
+        ipcRenderer.invoke("logs:export"),
+
+    clearLogs: () =>
+        ipcRenderer.invoke("logs:clear"),
+
+    openLogsFolder: () =>
+        ipcRenderer.invoke("logs:open-folder"),
+
+    reportRendererError: () =>
+        ipcRenderer.invoke(
+            "logs:renderer-error"
+        ),
+
+    minimizeWindow: () =>
+        ipcRenderer.invoke("window:minimize"),
+
+    toggleMaximizeWindow: () =>
+        ipcRenderer.invoke("window:toggle-maximize"),
+
+    closeWindow: () =>
+        ipcRenderer.invoke("window:close"),
+
 });
