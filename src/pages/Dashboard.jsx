@@ -10,7 +10,7 @@ import {
     RefreshCw
 } from "lucide-react";
 
-import StatCard from "../components/StatCard";
+import StatCard from "../components/common/StatCard";
 
 export default function Dashboard({ setActivePage }) {
 

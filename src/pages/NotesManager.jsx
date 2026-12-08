@@ -8,7 +8,7 @@ import {
     Plus
 } from "lucide-react";
 
-import StatCard from "../components/StatCard";
+import StatCard from "../components/common/StatCard";
 
 import NoteCard from "../components/notes/NoteCard";
 import NoteForm from "../components/notes/NoteForm";

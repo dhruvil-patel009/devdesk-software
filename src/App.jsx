@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 
-import Sidebar from "./components/Sidebar";
+import Sidebar from "./components/layout/Sidebar";
 import Dashboard from "./pages/Dashboard";
 import TaskManager from "./pages/TaskManager";
 import NotesManager from "./pages/NotesManager";

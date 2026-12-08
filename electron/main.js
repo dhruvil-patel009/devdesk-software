@@ -1,5 +1,48 @@
 const fileService = require("./file-service");
 const database = require("./database");
+const backupService = require("./backup-service");
+const {
+    exportData,
+    importData,
+    commitImport
+} = require("./import-export-service");
+const {
+    sendNotification
+} = require("./notification-service");
+const {
+    startReminderService,
+    stopReminderService
+} = require("./reminder-service");
+
+const {
+    setLaunchOnStartup,
+    getStartupStatus
+} = require("./startup-service");
+
+const {
+    createTray,
+    destroyTray
+} = require("./tray-service");
+
+const {
+    getApplicationInfo,
+    getStorageInfo,
+    openDatabaseFolder
+} = require("./app-info-service");
+const {
+    validateIPCSender,
+    secureWindow,
+    configureCSP,
+    configurePermissions
+} = require("./security-service");
+const {
+    initializeLogger,
+    logger
+} = require("./logger-service");
+const {
+    handleError,
+    registerGlobalErrorHandlers
+} = require("./error-service");
 
 console.log("Node Version:", process.versions.node);
 const settingsService = require("./settings-service");
@@ -16,14 +59,23 @@ const {
     ipcMain,
     dialog,
     Menu,
-    Notification
+    Notification,
+    session
 } = require("electron");
 
 const path = require("node:path");
 const os = require("node:os");
 
+let mainWindow = null;
+let isQuitting = false;
+
+let currentSettings = {
+    launchOnStartup: false,
+    minimizeToTray: false
+};
+
 function createWindow() {
-    const win = new BrowserWindow({
+    mainWindow = new BrowserWindow({
         width: 1100,
         height: 700,
         minWidth: 800,
@@ -33,10 +85,31 @@ function createWindow() {
             preload: path.join(__dirname, "preload.js"),
             contextIsolation: true,
             nodeIntegration: false,
-            sandbox: true
+            sandbox: true,
+            webSecurity: true,
+            allowRunningInsecureContent: false,
+            webviewTag: false,
+            devTools: !app.isPackaged
         }
     });
 
+    secureWindow(mainWindow);
+
+    logger.info(
+        "Main window created",
+        "WINDOW"
+    );
+
+    mainWindow.on("close", (event) => {
+        if (
+            !isQuitting &&
+            currentSettings.minimizeToTray
+        ) {
+            event.preventDefault();
+
+            mainWindow.hide();
+        }
+    });
 
     const isProduction =
         app.isPackaged ||
@@ -44,13 +117,13 @@ function createWindow() {
 
     if (isProduction) {
 
-        win.loadFile(
+        mainWindow.loadFile(
             path.join(__dirname, "dist", "index.html")
         );
 
     } else {
 
-        win.loadURL(
+        mainWindow.loadURL(
             "http://127.0.0.1:5173"
         );
 
@@ -138,8 +211,78 @@ function createMenu() {
     Menu.setApplicationMenu(menu);
 }
 
+function applyNativeSettings(settings) {
+
+    currentSettings = settings;
+
+    setLaunchOnStartup(
+        settings.launchOnStartup
+    );
+
+    if (settings.minimizeToTray) {
+
+        createTray(mainWindow, () => {
+            isQuitting = true;
+            app.quit();
+        });
+
+    } else {
+
+        destroyTray();
+
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.show();
+        }
+    }
+}
+
+function secureHandle(channel, handler) {
+    ipcMain.handle(
+        channel,
+        async (event, ...args) => {
+            try {
+                validateIPCSender(
+                    event,
+                    mainWindow
+                );
+
+                logger.debug(
+                    `IPC request: ${channel}`,
+                    "IPC"
+                );
+
+                const result = await handler(
+                    event,
+                    ...args
+                );
+
+                if (
+                    result?.success === false &&
+                    !result?.canceled
+                ) {
+                    logger.warn(
+                        `Operation rejected: ${channel}`,
+                        "IPC"
+                    );
+                }
+
+                return result;
+            } catch (error) {
+                logger.error(
+                    `IPC operation failed: ${channel}`,
+                    "IPC"
+                );
+
+                throw new Error(
+                    "Operation failed. Please check your input."
+                );
+            }
+        }
+    );
+}
+
 // System Information IPC
-ipcMain.handle("get-system-info", () => {
+secureHandle("get-system-info", () => {
     return {
         hostname: os.hostname(),
         platform: os.platform(),
@@ -159,7 +302,7 @@ ipcMain.handle("get-system-info", () => {
     };
 });
 
-ipcMain.handle("select-file", async (event) => {
+secureHandle("select-file", async (event) => {
     const win =
         BrowserWindow.fromWebContents(event.sender);
 
@@ -181,7 +324,7 @@ ipcMain.handle("select-file", async (event) => {
     return result.filePaths[0];
 });
 
-ipcMain.handle("select-folder", async (event) => {
+secureHandle("select-folder", async (event) => {
     const win =
         BrowserWindow.fromWebContents(event.sender);
 
@@ -198,37 +341,41 @@ ipcMain.handle("select-folder", async (event) => {
 });
 
 
-ipcMain.handle("show-notification", () => {
-    if (!Notification.isSupported()) {
-        return {
-            success: false,
-            message: "Notifications not supported."
-        };
+secureHandle(
+    "show-notification",
+    async () => {
+
+        const settings =
+            await settingsService.getSettings();
+
+        return sendNotification(
+            "DevDesk",
+            "Desktop notification is working!",
+            settings.notifications
+        );
     }
-
-    const notification = new Notification({
-        title: "DevDesk",
-        body: "Your desktop notification is working!"
-    });
-
-    notification.show();
-
-    return {
-        success: true,
-        message: "Notification requested."
-    };
-});
+);
 
 
 
-ipcMain.handle("add-task", (event, data) => {
+function ensureDatabaseAvailable() {
+    if (backupService.isRestoring()) {
+        throw new Error(
+            "Database restore is in progress"
+        );
+    }
+}
+
+secureHandle("add-task", (event, data) => {
+    ensureDatabaseAvailable();
     const task = validateTask(data);
 
     return database.addTask(task);
 });
 
 
-ipcMain.handle("edit-task", (event, data) => {
+secureHandle("edit-task", (event, data) => {
+    ensureDatabaseAvailable();
     if (
         !data ||
         !Number.isSafeInteger(data.id) ||
@@ -246,11 +393,13 @@ ipcMain.handle("edit-task", (event, data) => {
 });
 
 
-ipcMain.handle("get-tasks", () => {
+secureHandle("get-tasks", () => {
+    ensureDatabaseAvailable();
     return database.getTasks();
 });
 
-ipcMain.handle("update-task", (event, data) => {
+secureHandle("update-task", (event, data) => {
+    ensureDatabaseAvailable();
     if (
         !data ||
         !Number.isSafeInteger(data.id) ||
@@ -266,7 +415,8 @@ ipcMain.handle("update-task", (event, data) => {
     );
 });
 
-ipcMain.handle("delete-task", (event, id) => {
+secureHandle("delete-task", (event, id) => {
+    ensureDatabaseAvailable();
     if (!Number.isSafeInteger(id) || id <= 0) {
         throw new Error("Invalid task ID");
     }
@@ -275,7 +425,7 @@ ipcMain.handle("delete-task", (event, id) => {
 });
 
 
-ipcMain.handle("fm:select-folder", async () => {
+secureHandle("fm:select-folder", async () => {
     const result = await dialog.showOpenDialog({
         properties: ["openDirectory"]
     });
@@ -285,25 +435,25 @@ ipcMain.handle("fm:select-folder", async () => {
     return fileService.setRoot(result.filePaths[0]);
 });
 
-ipcMain.handle("fm:read-folder", (event, folder) => {
+secureHandle("fm:read-folder", (event, folder) => {
     return fileService.readFolder(folder);
 });
 
-ipcMain.handle("fm:create-folder", (event, data) => {
+secureHandle("fm:create-folder", (event, data) => {
     return fileService.createFolder(
         data.folder,
         data.name
     );
 });
 
-ipcMain.handle("fm:rename", (event, data) => {
+secureHandle("fm:rename", (event, data) => {
     return fileService.renameItem(
         data.oldPath,
         data.newName
     );
 });
 
-ipcMain.handle("fm:copy", (event, data) => {
+secureHandle("fm:copy", (event, data) => {
     return fileService.copyFile(
         data.filePath,
         data.folder,
@@ -311,41 +461,114 @@ ipcMain.handle("fm:copy", (event, data) => {
     );
 });
 
-ipcMain.handle("fm:open", (event, filePath) => {
+secureHandle("fm:open", (event, filePath) => {
     return fileService.openFile(filePath);
 });
 
-ipcMain.handle("fm:delete", (event, filePath) => {
+secureHandle("fm:delete", (event, filePath) => {
     return fileService.deleteItem(filePath);
 });
 
 
-ipcMain.handle("settings:get", async () => {
+secureHandle("settings:get", async () => {
     return await settingsService.getSettings();
 });
 
-ipcMain.handle("settings:update", async (event, data) => {
-    return await settingsService.updateSettings(data);
+secureHandle("settings:update", async (event, data) => {
+    const settings = await settingsService.updateSettings(data);
+    applyNativeSettings(settings);
+    return settings;
 });
 
-ipcMain.handle("settings:reset", async () => {
-    return await settingsService.resetSettings();
+secureHandle("settings:reset", async () => {
+    const settings = await settingsService.resetSettings();
+    applyNativeSettings(settings);
+    return settings;
 });
 
-ipcMain.handle("settings:get-path", () => {
+secureHandle("settings:get-path", () => {
     return settingsService.getSettingsPath();
 });
 
-ipcMain.handle("app:get-info", () => {
-    return {
-        name: app.getName(),
-        version: app.getVersion(),
-        electron: process.versions.electron,
-        node: process.versions.node,
-        chrome: process.versions.chrome,
-        platform: process.platform
-    };
+secureHandle(
+    "app:get-info",
+    () => getApplicationInfo()
+);
+
+secureHandle(
+    "app:get-storage",
+    () => getStorageInfo()
+);
+
+secureHandle(
+    "app:open-database-folder",
+    () => openDatabaseFolder()
+);
+
+secureHandle("backup:create", () => {
+    return backupService.createBackup();
 });
+
+secureHandle("backup:get-info", () => {
+    return backupService.getBackupInfo();
+});
+
+secureHandle("backup:open-folder", () => {
+    return backupService.openBackupFolder();
+});
+
+secureHandle("backup:restore", () => {
+    return backupService.restoreBackup();
+});
+
+secureHandle("export:tasks", async (event, format) => {
+    ensureDatabaseAvailable();
+    const tasks = await database.getTasks();
+
+    return exportData(tasks, "tasks", format);
+});
+
+secureHandle("export:notes", async (event, format) => {
+    ensureDatabaseAvailable();
+    const notes = await database.getNotes();
+
+    return exportData(notes, "notes", format);
+});
+
+secureHandle("export:all", async () => {
+    ensureDatabaseAvailable();
+    const tasks = await database.getTasks();
+    const notes = await database.getNotes();
+
+    return exportData({
+        tasks,
+        notes
+    }, "all", "json");
+});
+
+secureHandle("import:preview-tasks", async () => {
+    return importData("tasks");
+});
+
+secureHandle("import:preview-notes", async () => {
+    return importData("notes");
+});
+
+secureHandle(
+    "import:tasks",
+    async (event, records) => {
+        ensureDatabaseAvailable();
+        return commitImport("tasks", records);
+    }
+);
+
+secureHandle(
+    "import:notes",
+    async (event, records) => {
+        ensureDatabaseAvailable();
+        return commitImport("notes", records);
+    }
+);
 
 
 
@@ -393,15 +616,18 @@ function validateNoteId(id) {
     }
 }
 
-ipcMain.handle("add-note", (event, data) => {
+secureHandle("add-note", (event, data) => {
+    ensureDatabaseAvailable();
     return database.addNote(validateNote(data));
 });
 
-ipcMain.handle("get-notes", () => {
+secureHandle("get-notes", () => {
+    ensureDatabaseAvailable();
     return database.getNotes();
 });
 
-ipcMain.handle("edit-note", (event, data) => {
+secureHandle("edit-note", (event, data) => {
+    ensureDatabaseAvailable();
     const note = validateNote(data);
     validateNoteId(data.id);
 
@@ -411,7 +637,8 @@ ipcMain.handle("edit-note", (event, data) => {
     });
 });
 
-ipcMain.handle("pin-note", (event, data) => {
+secureHandle("pin-note", (event, data) => {
+    ensureDatabaseAvailable();
     if (!data) {
         throw new Error("Invalid pin request");
     }
@@ -428,33 +655,99 @@ ipcMain.handle("pin-note", (event, data) => {
     );
 });
 
-ipcMain.handle("delete-note", (event, id) => {
+secureHandle("delete-note", (event, id) => {
+    ensureDatabaseAvailable();
     validateNoteId(id);
     return database.deleteNote(id);
 });
 
 
 app.on("before-quit", () => {
+    logger.info(
+        "Application shutting down",
+        "APP"
+    );
+
+    isQuitting = true;
+    stopReminderService();
+    destroyTray();
     database.closeDatabase();
 });
 
 
 
-app.whenReady().then(() => {
-    database.initializeDatabase();
+const gotTheLock =
+    app.requestSingleInstanceLock();
 
-    createMenu();
-    createWindow();
+if (!gotTheLock) {
 
-    app.on("activate", () => {
-        if (BrowserWindow.getAllWindows().length === 0) {
-            createWindow();
+    app.quit();
+
+} else {
+
+    app.on("second-instance", () => {
+
+        if (
+            mainWindow &&
+            !mainWindow.isDestroyed()
+        ) {
+
+            if (mainWindow.isMinimized()) {
+                mainWindow.restore();
+            }
+
+            mainWindow.show();
+            mainWindow.focus();
         }
     });
-}).catch((error) => {
-    console.error("Startup failed:", error);
-    app.quit();
-});
+
+    app.whenReady().then(async () => {
+        initializeLogger();
+        registerGlobalErrorHandlers();
+
+        logger.info(
+            "DevDesk application started",
+            "APP"
+        );
+
+        logger.info(
+            `Application version: ${app.getVersion()}`,
+            "APP"
+        );
+
+        configureCSP(session.defaultSession);
+        configurePermissions(session.defaultSession);
+
+        database.initializeDatabase();
+
+        logger.info(
+            "Database initialized successfully",
+            "DATABASE"
+        );
+
+        createMenu();
+        createWindow();
+
+        const savedSettings =
+            await settingsService.getSettings();
+
+        applyNativeSettings(savedSettings);
+
+        startReminderService({
+            getTasks: () => database.getTasks(),
+            getSettings: () => settingsService.getSettings()
+        });
+
+        app.on("activate", () => {
+            if (BrowserWindow.getAllWindows().length === 0) {
+                createWindow();
+            }
+        });
+    }).catch((error) => {
+        console.error("Startup failed:", error);
+        app.quit();
+    });
+}
 
 app.on("window-all-closed", () => {
     if (process.platform !== "darwin") {

@@ -90,4 +90,54 @@ contextBridge.exposeInMainWorld("desktopAPI", {
     getAppInfo: () =>
         ipcRenderer.invoke("app:get-info"),
 
+    getApplicationInfo: () =>
+        ipcRenderer.invoke("app:get-info"),
+
+    getStorageInfo: () =>
+        ipcRenderer.invoke("app:get-storage"),
+
+    openDatabaseFolder: () =>
+        ipcRenderer.invoke(
+            "app:open-database-folder"
+        ),
+
+    createBackup: () =>
+        ipcRenderer.invoke("backup:create"),
+
+    getBackupInfo: () =>
+        ipcRenderer.invoke("backup:get-info"),
+
+    openBackupFolder: () =>
+        ipcRenderer.invoke("backup:open-folder"),
+
+    restoreBackup: () =>
+        ipcRenderer.invoke("backup:restore"),
+
+    exportTasks: (format) =>
+        ipcRenderer.invoke("export:tasks", format),
+
+    exportNotes: (format) =>
+        ipcRenderer.invoke("export:notes", format),
+
+    exportAllData: () =>
+        ipcRenderer.invoke("export:all"),
+
+    previewImportTasks: () =>
+        ipcRenderer.invoke("import:preview-tasks"),
+
+    previewImportNotes: () =>
+        ipcRenderer.invoke("import:preview-notes"),
+
+    importTasks: (records) =>
+        ipcRenderer.invoke(
+            "import:tasks",
+            records
+        ),
+
+    importNotes: (records) =>
+        ipcRenderer.invoke(
+            "import:notes",
+            records
+        ),
+
 });

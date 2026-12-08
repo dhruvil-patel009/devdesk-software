@@ -1,8 +1,8 @@
 {
   "name": "devdesk",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "",
-  "main": "main.js",
+  "main": "electron/main.js",
   "scripts": {
     "start": "npm run dev",
     "dev": "concurrently -k \"npm:dev:react\" \"npm:dev:electron\"",

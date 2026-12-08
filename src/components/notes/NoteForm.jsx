@@ -1,13 +1,20 @@
 
 import {
-    useState,
-    useEffect,
-    useRef
+    useMemo,
+    useRef,
+    useState
 } from "react";
 
 import { Save, X } from "lucide-react";
 
-import useDebounce from "../../hooks/useDebounce";
+import { useSettings } from
+    "../../context/SettingsContext";
+
+import useAutoSave from
+    "../../hooks/useAutoSave";
+
+import noteService from
+    "../../services/noteService";
 
 export default function NoteForm({
     note,
@@ -17,27 +24,17 @@ export default function NoteForm({
     saving
 }) {
 
+    const { settings } = useSettings();
+
     const [form, setForm] = useState({
         title: note?.title || "",
         content: note?.content || "",
         category: note?.category || "General"
     });
 
-    const [saveStatus, setSaveStatus] =
-        useState("saved");
-
-    const [autoSaving, setAutoSaving] =
-        useState(false);
-
-    const [retry, setRetry] = useState(0);
-
     const lastSaved = useRef(
         JSON.stringify(form)
     );
-
-    const inFlight = useRef(false);
-
-    const debouncedForm = useDebounce(form, 800);
 
     const isEditing = note?.id != null;
 
@@ -56,71 +53,38 @@ export default function NoteForm({
         ])
     ];
 
-    // Auto Save Effect
-
-    useEffect(() => {
-
-        if (!isEditing || saving || autoSaving) return;
-
-        if (!debouncedForm.title.trim()) return;
-
-        const currentData =
-            JSON.stringify(debouncedForm);
-
-        if (currentData === lastSaved.current) return;
-
-        if (currentData !== JSON.stringify(form)) return;
-
-        if (saveStatus === "error") return;
-
-        if (inFlight.current) return;
-
-        inFlight.current = true;
-
-        setAutoSaving(true);
-        setSaveStatus("saving");
-
-        async function saveNote() {
-
-            try {
-
-                await onAutoSave(
-                    note.id,
-                    debouncedForm
-                );
-
-                lastSaved.current = currentData;
-
-                setSaveStatus("saved");
-
-            } catch (error) {
-
-                console.error("Auto save failed:", error);
-
-                setSaveStatus("error");
-
-            } finally {
-
-                inFlight.current = false;
-
-                setAutoSaving(false);
-
-            }
-        }
-
-        saveNote();
-
-    }, [
-        debouncedForm,
-        form,
-        isEditing,
+    const autoSaveData = useMemo(() => ({
+        id: note?.id,
+        title: form.title,
+        category: form.category,
+        content: form.content
+    }), [
         note?.id,
-        saving,
-        autoSaving,
-        saveStatus,
-        retry,
-        onAutoSave
+        form.title,
+        form.category,
+        form.content
     ]);
+
+    const saveStatus = useAutoSave({
+        data: autoSaveData,
+        enabled:
+            settings.autoSaveNotes &&
+            Boolean(note?.id),
+        onSave: async (data) => {
+            await noteService.update(data.id, {
+                title: data.title,
+                category: data.category,
+                content: data.content
+            });
+
+            lastSaved.current = JSON.stringify({
+                title: data.title,
+                content: data.content,
+                category: data.category
+            });
+        },
+        delay: 1500
+    });
 
     // Handle input changes
 
@@ -132,8 +96,6 @@ export default function NoteForm({
             ...previous,
             [name]: value
         }));
-
-        setSaveStatus("unsaved");
     }
 
     // Manual Save
@@ -142,7 +104,7 @@ export default function NoteForm({
 
         event.preventDefault();
 
-        if (inFlight.current || saving) return;
+        if (saving || saveStatus === "saving") return;
 
         if (!form.title.trim()) return;
 
@@ -156,7 +118,7 @@ export default function NoteForm({
 
     function handleClose() {
 
-        if (inFlight.current || saving) return;
+        if (saving || saveStatus === "saving") return;
 
         if (isDirty) {
 
@@ -168,25 +130,6 @@ export default function NoteForm({
         }
 
         onCancel();
-    }
-
-    // Save Status Message
-
-    function getStatusMessage() {
-
-        if (!isEditing) {
-            return "Save this note to enable Auto Save";
-        }
-
-        if (autoSaving) return "Saving...";
-
-        if (saveStatus === "error") {
-            return "Auto save failed";
-        }
-
-        if (isDirty) return "Unsaved changes";
-
-        return "All changes saved";
     }
 
     return (
@@ -203,7 +146,7 @@ export default function NoteForm({
                         : "Create New Note"}
                 </h2>
 
-                {isEditing && (
+                {settings.autoSaveNotes && isEditing && (
                     <span className="autosave-badge">
                         Auto Save Enabled
                     </span>
@@ -275,38 +218,27 @@ export default function NoteForm({
 
             </div>
 
-            <div
-                role="status"
-                className={`autosave-status ${autoSaving
-                        ? "saving"
-                        : saveStatus === "error"
-                            ? "error"
-                            : isDirty
-                                ? "unsaved"
-                                : "saved"
-                    }`}
-            >
-                {getStatusMessage()}
-            </div>
+            {settings.autoSaveNotes && note?.id && (
+                <div className="autosave-status">
+                    {saveStatus === "pending" &&
+                        "Unsaved changes..."}
 
-            {saveStatus === "error" && (
-                <button
-                    type="button"
-                    disabled={autoSaving || saving}
-                    onClick={() => {
-                        setSaveStatus("unsaved");
-                        setRetry(value => value + 1);
-                    }}
-                >
-                    Retry Save
-                </button>
+                    {saveStatus === "saving" &&
+                        "Saving changes..."}
+
+                    {saveStatus === "saved" &&
+                        "All changes saved"}
+
+                    {saveStatus === "error" &&
+                        "Auto save failed. Save manually."}
+                </div>
             )}
 
             <div className="task-actions">
 
                 <button
                     type="submit"
-                    disabled={saving || autoSaving}
+                    disabled={saving || saveStatus === "saving"}
                 >
                     <Save size={17} />
 
@@ -321,7 +253,7 @@ export default function NoteForm({
                     type="button"
                     className="secondary-btn"
                     onClick={handleClose}
-                    disabled={saving || autoSaving}
+                    disabled={saving || saveStatus === "saving"}
                 >
                     <X size={17} />
                     Close

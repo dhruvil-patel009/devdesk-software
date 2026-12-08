@@ -18,6 +18,18 @@ import ThemeSelector from
 import SettingToggle from
     "../components/settings/SettingToggle";
 
+import AboutApplication from
+    "../components/settings/AboutApplication";
+
+import StorageManagement from
+    "../components/settings/StorageManagement";
+
+import BackupRestore from
+    "../components/settings/BackupRestore";
+
+import ImportExport from
+    "../components/settings/ImportExport";
+
 export default function Settings() {
 
     const {
@@ -72,7 +84,7 @@ export default function Settings() {
 
                 <SettingToggle
                     title="Launch on startup"
-                    description="Saved preference — integration pending"
+                    description="Start DevDesk automatically after Windows login (installed app)"
                     checked={settings.launchOnStartup}
                     disabled={saving}
                     onChange={value =>
@@ -84,7 +96,7 @@ export default function Settings() {
 
                 <SettingToggle
                     title="Minimize to tray"
-                    description="Saved preference — integration pending"
+                    description="Keep DevDesk running in the background when closed"
                     checked={settings.minimizeToTray}
                     disabled={saving}
                     onChange={value =>
@@ -96,7 +108,7 @@ export default function Settings() {
 
                 <SettingToggle
                     title="Desktop notifications"
-                    description="Saved preference — integration pending"
+                    description="Receive task reminders and application notifications"
                     checked={settings.notifications}
                     disabled={saving}
                     onChange={value =>
@@ -108,7 +120,7 @@ export default function Settings() {
 
                 <SettingToggle
                     title="Auto save notes"
-                    description="Saved preference — integration pending"
+                    description="Automatically save existing notes while editing"
                     checked={settings.autoSaveNotes}
                     disabled={saving}
                     onChange={value =>
@@ -130,6 +142,14 @@ export default function Settings() {
             </button>
 
             {saving && <p>Saving preferences...</p>}
+
+            <AboutApplication />
+
+            <StorageManagement />
+
+            <BackupRestore />
+
+            <ImportExport />
 
         </div>
     );

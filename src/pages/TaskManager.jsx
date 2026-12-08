@@ -9,7 +9,7 @@ import {
     Plus
 } from "lucide-react";
 
-import StatCard from "../components/StatCard";
+import StatCard from "../components/common/StatCard";
 import TaskForm from "../components/tasks/TaskForm";
 import TaskCard from "../components/tasks/TaskCard";
 import TaskFilters from "../components/tasks/TaskFilters";
